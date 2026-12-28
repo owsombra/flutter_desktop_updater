@@ -3,6 +3,7 @@ import "dart:io";
 
 import "package:desktop_updater/desktop_updater.dart";
 import "package:desktop_updater/src/file_hash.dart";
+import "package:desktop_updater/src/update_source.dart";
 import "package:http/http.dart" as http;
 import "package:path/path.dart" as path;
 
@@ -111,6 +112,8 @@ Future<ItemModel?> versionCheckFunction({
     if (latestVersion.shortVersion > int.parse(currentVersion!)) {
       print("New version found: ${latestVersion.version}");
 
+      parseUpdateFolderUrl(latestVersion.url, appArchiveUrl: appArchiveUrl);
+
       // calculate totalSize
       final tempDir = await Directory.systemTemp.createTemp("desktop_updater");
 
@@ -157,6 +160,12 @@ Future<ItemModel?> versionCheckFunction({
 
       if (changedFiles.isEmpty) {
         print("No updates required.");
+      }
+
+      // Reject the whole update before anything is downloaded.
+      final updateDirectory = path.join(dir.path, "update");
+      for (final file in changedFiles.whereType<FileHashModel>()) {
+        resolveUpdateFilePath(updateDirectory, file.filePath);
       }
 
       return latestVersion.copyWith(

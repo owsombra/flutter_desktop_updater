@@ -31,6 +31,10 @@ class DesktopUpdaterController extends ChangeNotifier {
 
   String? _folderUrl;
 
+  /// The URL of the folder that the update files are downloaded from.
+  /// It is null until [checkVersion] finds a newer version.
+  String? get folderUrl => _folderUrl;
+
   UpdateProgress? _updateProgress;
   UpdateProgress? get updateProgress => _updateProgress;
 

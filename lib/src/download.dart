@@ -1,5 +1,6 @@
 import "dart:io";
 
+import "package:desktop_updater/src/update_source.dart";
 import "package:http/http.dart" as http;
 import "package:path/path.dart" as path;
 
@@ -14,6 +15,9 @@ const Duration _retryBaseDelay = Duration(seconds: 2);
 ///
 /// Retries up to [_maxRetries] times on failure with exponential back-off.
 /// Cleans up incomplete files on error.
+///
+/// Throws a [FormatException] without downloading if [filePath] would be saved
+/// outside [savePath]/update.
 Future<void> downloadFile(
   String? host,
   String filePath,
@@ -23,7 +27,10 @@ Future<void> downloadFile(
   if (host == null) return;
 
   final url = "$host/$filePath";
-  final fullSavePath = path.join("$savePath/update", filePath);
+  final fullSavePath = resolveUpdateFilePath(
+    path.join(savePath, "update"),
+    filePath,
+  );
   final saveDirectory = Directory(path.dirname(fullSavePath));
 
   for (var attempt = 1; attempt <= _maxRetries; attempt++) {
